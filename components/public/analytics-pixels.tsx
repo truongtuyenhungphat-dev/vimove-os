@@ -1,5 +1,9 @@
 import Script from "next/script";
 
+// Pixel TikTok thứ hai, chạy song song với pixel trong env: ttq.page()/ttq.track()
+// gửi sự kiện cho cả hai.
+const TIKTOK_EXTRA_PIXEL_ID = "DCDQ83BC77U4IHGH41V0";
+
 /** Cài đặt nền (base) Meta Pixel / TikTok Pixel / GA4 gtag.js cho toàn bộ site công
  * khai — PageView tự bắn khi tải trang, sự kiện "Lead" riêng cho từng CTA xem ở
  * lead-tracking.ts. ID đo lường đọc từ env NEXT_PUBLIC_* để điền sau không cần sửa
@@ -51,6 +55,7 @@ export function AnalyticsPixels() {
                 var a = document.getElementsByTagName("script")[0]; a.parentNode.insertBefore(o, a);
               };
               ttq.load('${tiktokPixelId}');
+              ttq.load('${TIKTOK_EXTRA_PIXEL_ID}');
               ttq.page();
             }(window, document, 'ttq');
           `}
