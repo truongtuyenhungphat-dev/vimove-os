@@ -67,6 +67,7 @@ model Organization {
   landingPages           LandingPage[]
   emailCampaigns         EmailCampaign[]
   adConnections          AdConnection[]
+  tiktokShopConnections  TiktokShopConnection[]
   events                 Event[]
   attributionTouchpoints AttributionTouchpoint[]
   attributionEvents      AttributionEvent[]
@@ -158,6 +159,7 @@ model User {
   createdLandingPages    LandingPage[]       @relation("LandingPageCreator")
   createdEmailCampaigns  EmailCampaign[]     @relation("EmailCampaignCreator")
   connectedAdConnections AdConnection[]      @relation("AdConnectionConnectedBy")
+  connectedTiktokShops   TiktokShopConnection[] @relation("TiktokShopConnectedBy")
   createdReports         Report[]            @relation("ReportCreator")
   aiConversations        AiConversation[]
   approvedAiActions      AiAction[]          @relation("AiActionApprovedBy")
@@ -2519,4 +2521,42 @@ model DailyReportItem {
   @@index([organizationId, date])
   @@index([userId, date])
   @@map("daily_report_items")
+}
+
+// ── TikTok Shop OpenAPI (kết nối API Shop của chính shop VIMOVE) ────────────────
+// KHÁC AdConnection (platform TIKTOK = TikTok Ads/Marketing API, token & host riêng).
+// Token chỉ lưu dạng mã hoá (lib/integrations/encryption.ts); shop_cipher là định
+// danh được bảo vệ nên cũng mã hoá, phần hiển thị (id/tên/khu vực) để ở `shops`.
+enum TiktokShopConnectionStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+model TiktokShopConnection {
+  id                    String                     @id @default(cuid())
+  organizationId        String
+  appKey                String
+  sellerKey             String
+  sellerName            String?
+  sellerRegion          String?
+  status                TiktokShopConnectionStatus @default(ACTIVE)
+  grantedScopes         String[]
+  encryptedAccessToken  String
+  encryptedRefreshToken String
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  shops                 Json?
+  encryptedShopCiphers  String?
+  connectedById         String
+  lastError             String?
+  createdAt             DateTime                   @default(now())
+  updatedAt             DateTime                   @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connectedBy  User         @relation("TiktokShopConnectedBy", fields: [connectedById], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, appKey, sellerKey])
+  @@index([organizationId])
+  @@map("tiktok_shop_connections")
 }
